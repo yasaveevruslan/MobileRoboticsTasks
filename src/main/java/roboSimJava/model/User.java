@@ -2,14 +2,19 @@ package roboSimJava.model;
 
 import roboSimJava.model.enums.Role;
 
+/**
+ * Модель пользователя с полным профилем
+ */
 public class User {
     private int id;
     private String username;
     private String passwordHash;
     private String fullName;
     private String email;
+    private String phone;
     private Role role;
     private String department;
+    private String photoPath; // Путь к фото
     private boolean active;
 
     public User() {
@@ -25,9 +30,12 @@ public class User {
         this.email = email;
         this.role = role;
         this.department = department;
+        this.phone = "";
+        this.photoPath = "";
         this.active = true;
     }
 
+    // Getters и Setters
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
 
@@ -43,11 +51,17 @@ public class User {
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
 
+    public String getPhone() { return phone; }
+    public void setPhone(String phone) { this.phone = phone; }
+
     public Role getRole() { return role; }
     public void setRole(Role role) { this.role = role; }
 
     public String getDepartment() { return department; }
     public void setDepartment(String department) { this.department = department; }
+
+    public String getPhotoPath() { return photoPath; }
+    public void setPhotoPath(String photoPath) { this.photoPath = photoPath; }
 
     public boolean isActive() { return active; }
     public void setActive(boolean active) { this.active = active; }

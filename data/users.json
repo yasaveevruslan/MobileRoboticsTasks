@@ -1,0 +1,34 @@
+[ {
+  "id" : 1,
+  "username" : "superadmin",
+  "passwordHash" : "$2a$12$S4wOi2ZkujFYYQsfhjsnj.FzuGDO08nmqp1GVAga66SDlfM2Uyezy",
+  "fullName" : "Иван Иванов",
+  "email" : "superadmin@teamtracker.com",
+  "phone" : "89196200380",
+  "role" : "SUPER_ADMIN",
+  "department" : "Управление",
+  "photoPath" : "data\\photos\\user_1.png",
+  "active" : true
+}, {
+  "id" : 2,
+  "username" : "admin",
+  "passwordHash" : "$2a$12$b1O6GyJclwRjD1NvDJ5r7ucgAadnVRrJ3jUzBpB0Cq9wcVU2iBPra",
+  "fullName" : "Петр Петров",
+  "email" : "admin@teamtracker.com",
+  "phone" : "",
+  "role" : "ADMIN",
+  "department" : "Разработка",
+  "photoPath" : "",
+  "active" : true
+}, {
+  "id" : 3,
+  "username" : "user",
+  "passwordHash" : "$2a$12$seivHcr4LcV3BWCgKYrXj.guCDkteSME.KHfocMWdWPPQLVXd/Sse",
+  "fullName" : "Сергей Сергеев",
+  "email" : "user@teamtracker.com",
+  "phone" : "",
+  "role" : "USER",
+  "department" : "Тестирование",
+  "photoPath" : "",
+  "active" : true
+} ]
