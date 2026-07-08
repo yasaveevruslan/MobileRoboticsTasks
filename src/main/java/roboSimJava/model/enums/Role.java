@@ -2,6 +2,9 @@ package roboSimJava.model.enums;
 
 import roboSimJava.util.LanguageManager;
 
+/**
+ * Роли пользователей в системе с поддержкой локализации
+ */
 public enum Role {
     SUPER_ADMIN("role.superadmin"),
     ADMIN("role.admin"),
@@ -17,10 +20,16 @@ public enum Role {
         return localizationKey;
     }
 
+    /**
+     * Возвращает локализованное название роли
+     */
     public String getDisplayName() {
         return LanguageManager.get(localizationKey);
     }
 
+    /**
+     * Возвращает локализованное название роли с форматированием
+     */
     public String getDisplayName(Object... args) {
         return LanguageManager.get(localizationKey, args);
     }

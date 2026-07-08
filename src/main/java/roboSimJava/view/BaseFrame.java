@@ -2,33 +2,41 @@ package roboSimJava.view;
 
 import roboSimJava.model.User;
 import roboSimJava.storage.UserStorage;
+import roboSimJava.util.IconLoader;
 import roboSimJava.util.LanguageManager;
 import roboSimJava.util.ThemeManager;
 import roboSimJava.view.auth.LoginFrame;
+import roboSimJava.view.components.SidebarPanel;
 import roboSimJava.view.profile.ProfileDialog;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /**
- * Базовый класс для всех окон с поддержкой языков
+ * Базовый класс для всех окон с боковой панелью
  */
 public abstract class BaseFrame extends JFrame {
 
     protected final User currentUser;
     protected final LoginFrame loginFrame;
-    protected JButton logoutButton;
-    protected JButton themeToggleButton;
-    protected JButton languageToggleButton;
-    protected JButton profileButton;
-    protected JPanel headerPanel;
+    protected SidebarPanel sidebarPanel;
     protected JPanel contentPanel;
+    protected JPanel mainPanel;
+    protected JPanel headerPanel;
+    protected CardLayout cardLayout;
+
+    // Компоненты шапки
     protected JLabel userRoleLabel;
     protected JLabel userNameLabel;
     protected JLabel userAvatarLabel;
     protected ImageIcon userAvatarIcon;
+
+    // Только кнопка выхода в шапке
+    protected JButton logoutButton;
 
     public BaseFrame(User user, LoginFrame loginFrame) {
         this.currentUser = user;
@@ -38,7 +46,6 @@ public abstract class BaseFrame extends JFrame {
 
     private void initBaseUI() {
         setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
-
         addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent e) {
@@ -48,9 +55,48 @@ public abstract class BaseFrame extends JFrame {
     }
 
     /**
-     * Создает верхнюю панель с пользователем и кнопками управления
+     * Инициализирует основной интерфейс с боковой панелью
      */
-    protected JPanel createHeaderPanelWithControls() {
+    protected void initMainUI() {
+        setTitle(LanguageManager.get("user.title"));
+        setSize(1200, 750);
+        setLocationRelativeTo(null);
+        setMinimumSize(new Dimension(900, 600));
+
+        mainPanel = new JPanel(new BorderLayout());
+        mainPanel.setBackground(new Color(50, 50, 60));
+
+        // Создаем боковую панель
+        sidebarPanel = createSidebarPanel();
+        mainPanel.add(sidebarPanel, BorderLayout.WEST);
+
+        // Создаем центральную панель
+        JPanel centerPanel = new JPanel(new BorderLayout());
+
+        // Верхняя панель (шапка) - только с информацией о пользователе и кнопкой выхода
+        headerPanel = createHeaderPanel();
+        centerPanel.add(headerPanel, BorderLayout.NORTH);
+
+        // Контент с CardLayout
+        contentPanel = new JPanel();
+        cardLayout = new CardLayout();
+        contentPanel.setLayout(cardLayout);
+        contentPanel.setBackground(new Color(50, 50, 60));
+        centerPanel.add(contentPanel, BorderLayout.CENTER);
+
+        mainPanel.add(centerPanel, BorderLayout.CENTER);
+        add(mainPanel);
+    }
+
+    /**
+     * Создает боковую панель с кнопками навигации
+     */
+    protected abstract SidebarPanel createSidebarPanel();
+
+    /**
+     * Создает верхнюю панель - только информация о пользователе и кнопка выхода
+     */
+    private JPanel createHeaderPanel() {
         headerPanel = new JPanel(new BorderLayout());
         headerPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
         headerPanel.setBackground(new Color(52, 152, 219));
@@ -59,7 +105,7 @@ public abstract class BaseFrame extends JFrame {
         JPanel userInfoPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
         userInfoPanel.setOpaque(false);
 
-        // Аватар пользователя (круглый)
+        // Аватар пользователя
         userAvatarLabel = new JLabel();
         userAvatarLabel.setPreferredSize(new Dimension(40, 40));
         userAvatarLabel.setMinimumSize(new Dimension(40, 40));
@@ -70,13 +116,9 @@ public abstract class BaseFrame extends JFrame {
         userAvatarLabel.setBackground(new Color(52, 152, 219));
         userAvatarLabel.setForeground(Color.WHITE);
         userAvatarLabel.setFont(new Font("Segoe UI", Font.BOLD, 16));
-
-        // Делаем аватар круглым
         userAvatarLabel.setBorder(BorderFactory.createLineBorder(Color.WHITE, 2));
 
-        // Загружаем фото пользователя
         loadUserAvatar();
-
         userInfoPanel.add(userAvatarLabel);
 
         userNameLabel = new JLabel(currentUser.getFullName());
@@ -84,76 +126,61 @@ public abstract class BaseFrame extends JFrame {
         userNameLabel.setForeground(Color.WHITE);
         userInfoPanel.add(userNameLabel);
 
-        // Отображаем роль и отдел
-        String roleDisplay = currentUser.getRole().getDisplayName();
-        String department = currentUser.getDepartment();
-        String roleText = "(" + roleDisplay + (department != null && !department.isEmpty() ? " | " + department : "") + ")";
-        userRoleLabel = new JLabel(roleText);
+        userRoleLabel = new JLabel();
         userRoleLabel.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         userRoleLabel.setForeground(new Color(230, 240, 255));
+        updateUserRoleLabel();
         userInfoPanel.add(userRoleLabel);
 
         headerPanel.add(userInfoPanel, BorderLayout.WEST);
 
-        // Центральная часть - заглушка
+        // Центральная часть
         headerPanel.add(Box.createHorizontalGlue(), BorderLayout.CENTER);
 
-        // Правая часть - кнопки управления
-        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 5));
-        buttonPanel.setOpaque(false);
-
-        // Кнопка профиля
-        profileButton = new JButton(LanguageManager.get("profile.button"));
-        profileButton.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        profileButton.setPreferredSize(new Dimension(80, 32));
-        profileButton.setMinimumSize(new Dimension(70, 30));
-        profileButton.setFocusPainted(false);
-        profileButton.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        profileButton.addActionListener(e -> openProfileDialog());
-        buttonPanel.add(profileButton);
-
-        // Кнопка смены языка
-        languageToggleButton = new JButton(getLanguageButtonText());
-        languageToggleButton.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        languageToggleButton.setPreferredSize(new Dimension(100, 32));
-        languageToggleButton.setMinimumSize(new Dimension(80, 30));
-        languageToggleButton.setFocusPainted(false);
-        languageToggleButton.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        languageToggleButton.addActionListener(e -> toggleLanguage());
-        buttonPanel.add(languageToggleButton);
-
-        // Кнопка смены темы
-        themeToggleButton = new JButton(getThemeButtonText());
-        themeToggleButton.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        themeToggleButton.setPreferredSize(new Dimension(100, 32));
-        themeToggleButton.setMinimumSize(new Dimension(80, 30));
-        themeToggleButton.setFocusPainted(false);
-        themeToggleButton.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        themeToggleButton.addActionListener(e -> toggleTheme());
-        buttonPanel.add(themeToggleButton);
+        // Правая часть - только кнопка выхода
+        JPanel controlPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 5));
+        controlPanel.setOpaque(false);
 
         // Кнопка выхода
         logoutButton = new JButton(LanguageManager.get("user.logout"));
         logoutButton.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        logoutButton.setPreferredSize(new Dimension(100, 32));
-        logoutButton.setMinimumSize(new Dimension(80, 30));
+        logoutButton.setPreferredSize(new Dimension(110, 32));
         logoutButton.setFocusPainted(false);
         logoutButton.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        // Устанавливаем иконку
+        ImageIcon logoutIcon = IconLoader.getButtonIcon("logout");
+        if (logoutIcon != null) {
+            logoutButton.setIcon(logoutIcon);
+        }
         logoutButton.addActionListener(e -> handleLogout());
-        buttonPanel.add(logoutButton);
+        controlPanel.add(logoutButton);
 
-        headerPanel.add(buttonPanel, BorderLayout.EAST);
+        headerPanel.add(controlPanel, BorderLayout.EAST);
 
         return headerPanel;
     }
 
-    /**
-     * Загружает аватар пользователя
-     */
-    private void loadUserAvatar() {
+    protected void updateUserRoleLabel() {
+        if (userRoleLabel == null) return;
+
+        String roleDisplay = currentUser.getRole().getDisplayName();
+        String departmentDisplay = currentUser.getLocalizedDepartment();
+
+        StringBuilder roleText = new StringBuilder("(");
+        roleText.append(roleDisplay);
+        if (departmentDisplay != null && !departmentDisplay.isEmpty() && !departmentDisplay.equals("null")) {
+            roleText.append(" | ").append(departmentDisplay);
+        }
+        roleText.append(")");
+
+        userRoleLabel.setText(roleText.toString());
+        userRoleLabel.revalidate();
+        userRoleLabel.repaint();
+    }
+
+    protected void loadUserAvatar() {
         if (userAvatarLabel == null) return;
 
-        // Проверяем, есть ли сохраненное фото
         if (currentUser.getPhotoPath() != null && !currentUser.getPhotoPath().isEmpty()) {
             try {
                 byte[] photoData = UserStorage.loadUserPhoto(currentUser.getPhotoPath());
@@ -172,7 +199,6 @@ public abstract class BaseFrame extends JFrame {
             }
         }
 
-        // Показываем инициалы
         userAvatarLabel.setIcon(null);
         userAvatarLabel.setBackground(new Color(52, 152, 219));
         userAvatarLabel.setOpaque(true);
@@ -181,9 +207,6 @@ public abstract class BaseFrame extends JFrame {
         userAvatarLabel.setFont(new Font("Segoe UI", Font.BOLD, 16));
     }
 
-    /**
-     * Возвращает инициалы пользователя
-     */
     private String getUserInitials() {
         String fullName = currentUser.getFullName();
         if (fullName != null && !fullName.isEmpty()) {
@@ -199,116 +222,63 @@ public abstract class BaseFrame extends JFrame {
     }
 
     /**
-     * Открывает диалог редактирования профиля
+     * Добавляет панель в CardLayout
      */
-    private void openProfileDialog() {
-        ProfileDialog dialog = new ProfileDialog(this, currentUser);
-        dialog.setVisible(true);
-
-        // Обновляем информацию о пользователе после закрытия диалога
-        if (dialog.isProfileUpdated()) {
-            updateUserInfo();
-        }
+    protected void addContentPanel(String name, JPanel panel) {
+        contentPanel.add(panel, name);
     }
 
     /**
-     * Обновляет информацию о пользователе в заголовке
+     * Показывает панель по имени
      */
-    public void updateUserInfo() {
-        // Обновляем имя
-        if (userNameLabel != null) {
-            userNameLabel.setText(currentUser.getFullName());
-        }
-
-        // Обновляем роль и отдел
-        if (userRoleLabel != null) {
-            String roleDisplay = currentUser.getRole().getDisplayName();
-            String department = currentUser.getDepartment();
-            String roleText = "(" + roleDisplay + (department != null && !department.isEmpty() ? " | " + department : "") + ")";
-            userRoleLabel.setText(roleText);
-        }
-
-        // Обновляем аватар
-        loadUserAvatar();
-
-        headerPanel.revalidate();
-        headerPanel.repaint();
+    protected void showContentPanel(String name) {
+        cardLayout.show(contentPanel, name);
     }
 
     /**
      * Обновляет язык на всех компонентах
      */
     public void updateLanguage() {
-        // Обновляем заголовок окна
         setTitle(LanguageManager.get("user.title"));
-
-        // Обновляем роль пользователя
-        if (userRoleLabel != null) {
-            String roleDisplay = currentUser.getRole().getDisplayName();
-            String department = currentUser.getDepartment();
-            String roleText = "(" + roleDisplay + (department != null && !department.isEmpty() ? " | " + department : "") + ")";
-            userRoleLabel.setText(roleText);
-        }
-
-        // Обновляем кнопки
-        updateButtonTexts();
-
-        // Перерисовываем
+        updateUserRoleLabel();
+        updateSidebarTexts();
+        updateHeaderControls();
         this.revalidate();
         this.repaint();
     }
 
-    private String getThemeButtonText() {
-        if (ThemeManager.getCurrentTheme() == ThemeManager.Theme.DARK) {
-            return LanguageManager.get("theme.light");
-        } else {
-            return LanguageManager.get("theme.dark");
-        }
+    protected void updateSidebarTexts() {
+        // Переопределяется в дочерних классах
     }
 
-    private String getLanguageButtonText() {
-        LanguageManager.Language lang = LanguageManager.getCurrent();
-        switch (lang) {
-            case RUSSIAN:
-                return "Русский";
-            case GERMAN:
-                return "Deutsch";
-            default:
-                return "English";
-        }
-    }
-
-    protected void updateButtonTexts() {
-        if (themeToggleButton != null) {
-            themeToggleButton.setText(getThemeButtonText());
-        }
-        if (languageToggleButton != null) {
-            languageToggleButton.setText(getLanguageButtonText());
-        }
+    protected void updateHeaderControls() {
         if (logoutButton != null) {
             logoutButton.setText(LanguageManager.get("user.logout"));
         }
-        if (profileButton != null) {
-            profileButton.setText(LanguageManager.get("profile.button"));
+    }
+
+    /**
+     * Обновляет информацию о пользователе
+     */
+    public void refreshUserInfo() {
+        if (userNameLabel != null) {
+            userNameLabel.setText(currentUser.getFullName());
         }
-    }
-
-    protected void toggleLanguage() {
-        LanguageManager.toggle();
-        updateLanguage();
-        updateAllWindows();
-    }
-
-    protected void toggleTheme() {
-        ThemeManager.toggleTheme();
-        updateButtonTexts();
-        updateAllWindows();
+        updateUserRoleLabel();
+        loadUserAvatar();
+        if (headerPanel != null) {
+            headerPanel.revalidate();
+            headerPanel.repaint();
+        }
     }
 
     private void updateAllWindows() {
         SwingUtilities.invokeLater(() -> {
             for (Window window : Window.getWindows()) {
                 if (window.isVisible()) {
+                    if (window instanceof BaseFrame) {
+                        ((BaseFrame) window).updateLanguage();
+                    }
                     SwingUtilities.updateComponentTreeUI(window);
                     window.revalidate();
                     window.repaint();

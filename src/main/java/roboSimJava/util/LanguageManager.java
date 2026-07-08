@@ -3,7 +3,6 @@ package roboSimJava.util;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.swing.*;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -13,6 +12,9 @@ import java.util.MissingResourceException;
 import java.util.PropertyResourceBundle;
 import java.util.ResourceBundle;
 
+/**
+ * Менеджер локализации для поддержки нескольких языков
+ */
 public class LanguageManager {
     private static final Logger logger = LoggerFactory.getLogger(LanguageManager.class);
 
@@ -49,6 +51,7 @@ public class LanguageManager {
     private Language currentLanguage = Language.RUSSIAN;
     private ResourceBundle resourceBundle;
     private static final String BASE_NAME = "messages.messages";
+    private boolean isLoaded = false;
 
     private LanguageManager() {
         loadLanguage(currentLanguage);
@@ -61,33 +64,55 @@ public class LanguageManager {
         return instance;
     }
 
+    /**
+     * Загружает язык с поддержкой UTF-8
+     */
     public void loadLanguage(Language language) {
         try {
             currentLanguage = language;
+            isLoaded = false;
 
-            String resourceName = BASE_NAME;
-            if (!language.getCode().equals("ru")) {
-                resourceName = BASE_NAME + "_" + language.getCode();
+            logger.info("Loading language: {}", language.getDisplayName());
+
+            // Пробуем разные пути для загрузки
+            String[] paths = {
+                    "/messages/messages_" + language.getCode() + ".properties",
+                    "/messages/messages.properties",
+                    "/roboSimJava/resources/messages/messages_" + language.getCode() + ".properties",
+                    "/roboSimJava/resources/messages/messages.properties"
+            };
+
+            InputStream input = null;
+            String loadedPath = null;
+
+            for (String path : paths) {
+                input = LanguageManager.class.getResourceAsStream(path);
+                if (input != null) {
+                    loadedPath = path;
+                    break;
+                }
             }
-
-            String path = "/" + resourceName.replace('.', '/') + ".properties";
-            InputStream input = LanguageManager.class.getResourceAsStream(path);
 
             if (input != null) {
                 resourceBundle = new PropertyResourceBundle(
                         new InputStreamReader(input, StandardCharsets.UTF_8)
                 );
-                logger.info("Language loaded: {}", language.getDisplayName());
-            } else {
+                isLoaded = true;
+                logger.info("Language loaded: {} from {}", language.getDisplayName(), loadedPath);
 
-                InputStream fallbackInput = LanguageManager.class.getResourceAsStream("/messages/messages_ru.properties");
-                if (fallbackInput != null) {
-                    resourceBundle = new PropertyResourceBundle(
-                            new InputStreamReader(fallbackInput, StandardCharsets.UTF_8)
-                    );
-                    currentLanguage = Language.RUSSIAN;
-                    logger.info("Fallback to Russian language");
-                }
+                // Проверяем ключи
+                testKeys();
+            } else {
+                logger.error("Resource file not found for language: {}", language.getCode());
+                // Создаем пустой бандл для fallback
+                resourceBundle = new PropertyResourceBundle(
+                        new InputStreamReader(
+                                LanguageManager.class.getResourceAsStream("/messages/messages_ru.properties"),
+                                StandardCharsets.UTF_8
+                        )
+                );
+                isLoaded = true;
+                logger.info("Using fallback language: Russian");
             }
 
             updateAllWindows();
@@ -97,17 +122,72 @@ public class LanguageManager {
         }
     }
 
+    /**
+     * Тестирует наличие ключей
+     */
+    private void testKeys() {
+        if (resourceBundle == null) return;
+
+        String[] testKeys = {
+                "feature.dashboard", "feature.tasks", "feature.users",
+                "feature.reports", "feature.settings", "app.title"
+        };
+
+        for (String key : testKeys) {
+            try {
+                String value = resourceBundle.getString(key);
+                logger.debug("Key '{}' = '{}'", key, value);
+            } catch (MissingResourceException e) {
+                logger.warn("Key '{}' NOT FOUND in bundle", key);
+            }
+        }
+    }
+
+    /**
+     * Возвращает строку по ключу
+     */
     public String getString(String key) {
+        if (!isLoaded || resourceBundle == null) {
+            logger.warn("Resource bundle not loaded, returning key: {}", key);
+            return key;
+        }
+
         try {
-            if (resourceBundle != null && resourceBundle.containsKey(key)) {
-                return resourceBundle.getString(key);
+            if (resourceBundle.containsKey(key)) {
+                String value = resourceBundle.getString(key);
+                if (value != null && !value.isEmpty()) {
+                    return value;
+                }
             }
         } catch (MissingResourceException e) {
-            logger.warn("Key not found: {}", key);
+            logger.debug("Key not found: {}", key);
         }
+
+        // Если ключ не найден, пробуем найти без префикса
+        String fallbackKey = key;
+        if (key.startsWith("feature.")) {
+            fallbackKey = key.substring("feature.".length());
+        }
+
+        try {
+            if (resourceBundle.containsKey(fallbackKey)) {
+                String value = resourceBundle.getString(fallbackKey);
+                if (value != null && !value.isEmpty()) {
+                    return value;
+                }
+            }
+        } catch (MissingResourceException e) {
+            // Игнорируем
+        }
+
+        // Если ничего не найдено, возвращаем ключ
+        logger.warn("Key not found in bundle: {}", key);
         return key;
     }
 
+    /**
+     * Возвращает строку по ключу с форматированием
+     */
     public String getString(String key, Object... args) {
         String pattern = getString(key);
         try {
@@ -118,6 +198,9 @@ public class LanguageManager {
         }
     }
 
+    /**
+     * Переключает язык по кругу
+     */
     public void toggleLanguage() {
         Language[] languages = Language.values();
         int currentIndex = -1;
@@ -131,10 +214,16 @@ public class LanguageManager {
         loadLanguage(languages[nextIndex]);
     }
 
+    /**
+     * Возвращает текущий язык
+     */
     public Language getCurrentLanguage() {
         return currentLanguage;
     }
 
+    /**
+     * Возвращает массив названий языков для ComboBox
+     */
     public String[] getLanguageNames() {
         Language[] languages = Language.values();
         String[] names = new String[languages.length];
@@ -144,7 +233,9 @@ public class LanguageManager {
         return names;
     }
 
-
+    /**
+     * Возвращает язык по его отображаемому имени
+     */
     public Language getLanguageByDisplayName(String displayName) {
         for (Language lang : Language.values()) {
             if (lang.getDisplayName().equals(displayName)) {
@@ -154,20 +245,17 @@ public class LanguageManager {
         return Language.RUSSIAN;
     }
 
+    /**
+     * Обновляет все открытые окна
+     */
     private void updateAllWindows() {
-        SwingUtilities.invokeLater(() -> {
+        javax.swing.SwingUtilities.invokeLater(() -> {
             for (java.awt.Window window : java.awt.Window.getWindows()) {
                 if (window.isVisible()) {
-                    if (window instanceof javax.swing.JFrame) {
-                        javax.swing.JFrame frame = (javax.swing.JFrame) window;
-                        String title = frame.getTitle();
-                        if (title != null && title.contains("TeamTracker")) {
-                            if (frame instanceof roboSimJava.view.BaseFrame) {
-                                ((roboSimJava.view.BaseFrame) frame).updateLanguage();
-                            } else if (frame instanceof roboSimJava.view.auth.LoginFrame) {
-                                ((roboSimJava.view.auth.LoginFrame) frame).updateLanguage();
-                            }
-                        }
+                    if (window instanceof roboSimJava.view.BaseFrame) {
+                        ((roboSimJava.view.BaseFrame) window).updateLanguage();
+                    } else if (window instanceof roboSimJava.view.auth.LoginFrame) {
+                        ((roboSimJava.view.auth.LoginFrame) window).updateLanguage();
                     }
                     javax.swing.SwingUtilities.updateComponentTreeUI(window);
                     window.revalidate();
@@ -177,6 +265,7 @@ public class LanguageManager {
         });
     }
 
+    // Статические методы для удобства использования
     public static String get(String key) {
         return getInstance().getString(key);
     }

@@ -1,5 +1,7 @@
 package roboSimJava;
 
+import com.formdev.flatlaf.FlatDarkLaf;
+import roboSimJava.util.IconLoader;
 import roboSimJava.util.LanguageManager;
 import roboSimJava.util.ThemeManager;
 import roboSimJava.view.auth.LoginFrame;
@@ -7,14 +9,17 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.swing.*;
+import java.net.URL;
 
 public class TeamTrackerApp {
     private static final Logger logger = LoggerFactory.getLogger(TeamTrackerApp.class);
 
     public static void main(String[] args) {
         try {
-            ThemeManager.loadTheme(ThemeManager.Theme.DARK);
+            // ТЕСТ: Проверяем загрузку иконок
+            testIcons();
 
+            ThemeManager.loadTheme(ThemeManager.Theme.DARK);
             LanguageManager.getInstance().loadLanguage(LanguageManager.Language.RUSSIAN);
 
             UIManager.put("Button.arc", 10);
@@ -40,5 +45,38 @@ public class TeamTrackerApp {
                 System.exit(1);
             }
         });
+    }
+
+    /**
+     * Тест загрузки иконок
+     */
+    private static void testIcons() {
+        logger.info("===== TESTING ICON LOADING =====");
+
+        String[] testIcons = {
+                "dashboard", "tasks", "users", "reports", "settings",
+                "logout", "login", "app_icon"
+        };
+
+        for (String name : testIcons) {
+            // Проверяем наличие файла в classpath
+            String path = "/icons/" + name + ".png";
+            URL url = TeamTrackerApp.class.getResource(path);
+            if (url != null) {
+                logger.info("✅ Found icon file: {} at {}", name, url);
+            } else {
+                logger.warn("❌ Icon file not found: {}", path);
+            }
+
+            // Проверяем загрузку через IconLoader
+            ImageIcon icon = IconLoader.loadIcon(name);
+            if (icon != null && icon.getImage() != null) {
+                logger.info("✅ Icon loaded successfully: {}", name);
+            } else {
+                logger.warn("❌ Icon load failed: {}", name);
+            }
+        }
+
+        logger.info("===== END ICON TEST =====");
     }
 }

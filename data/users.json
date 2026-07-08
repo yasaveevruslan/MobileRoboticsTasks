@@ -1,34 +1,37 @@
 [ {
   "id" : 1,
   "username" : "superadmin",
-  "passwordHash" : "$2a$12$S4wOi2ZkujFYYQsfhjsnj.FzuGDO08nmqp1GVAga66SDlfM2Uyezy",
+  "passwordHash" : "$2a$12$BvXKTNgI8ccf7Lhv3c.IQOukNw59HdUHuIzWRmHD5pn4cQiwxmuwC",
   "fullName" : "Иван Иванов",
   "email" : "superadmin@teamtracker.com",
-  "phone" : "89196200380",
+  "phone" : "",
   "role" : "SUPER_ADMIN",
   "department" : "Управление",
-  "photoPath" : "data\\photos\\user_1.png",
-  "active" : true
+  "photoPath" : "",
+  "active" : true,
+  "departmentKey" : "department.management"
 }, {
   "id" : 2,
   "username" : "admin",
-  "passwordHash" : "$2a$12$b1O6GyJclwRjD1NvDJ5r7ucgAadnVRrJ3jUzBpB0Cq9wcVU2iBPra",
+  "passwordHash" : "$2a$12$yp0uOAmyRlZMXk4iAN3wQ.35VUw/XLd9H.ii2mFuO0ajh//uwZ03O",
   "fullName" : "Петр Петров",
   "email" : "admin@teamtracker.com",
   "phone" : "",
   "role" : "ADMIN",
   "department" : "Разработка",
   "photoPath" : "",
-  "active" : true
+  "active" : true,
+  "departmentKey" : "department.development"
 }, {
   "id" : 3,
   "username" : "user",
-  "passwordHash" : "$2a$12$seivHcr4LcV3BWCgKYrXj.guCDkteSME.KHfocMWdWPPQLVXd/Sse",
+  "passwordHash" : "$2a$12$YqTvcZbY3sbhlsrZHhhptuHx5HZQow51wYq7GCwJ/vEo4W7.gGSaa",
   "fullName" : "Сергей Сергеев",
   "email" : "user@teamtracker.com",
   "phone" : "",
   "role" : "USER",
   "department" : "Тестирование",
   "photoPath" : "",
-  "active" : true
+  "active" : true,
+  "departmentKey" : "department.testing"
 } ]

@@ -4,6 +4,7 @@ import roboSimJava.model.User;
 import roboSimJava.model.enums.Role;
 import roboSimJava.service.AuthService;
 import roboSimJava.service.AuthenticationException;
+import roboSimJava.util.IconLoader;
 import roboSimJava.util.LanguageManager;
 import roboSimJava.util.ThemeManager;
 import roboSimJava.view.admin.AdminFrame;
@@ -84,18 +85,33 @@ public class LoginFrame extends JFrame {
         header.setBorder(BorderFactory.createEmptyBorder(0, 0, 15, 0));
         header.setAlignmentX(Component.CENTER_ALIGNMENT);
 
+        // Логотип с иконкой
+        JPanel logoPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 0));
+        logoPanel.setOpaque(false);
+
+        JLabel logoIcon = new JLabel();
+        ImageIcon appIcon = IconLoader.loadIcon("app_icon", 48, 48);
+        if (appIcon != null) {
+            logoIcon.setIcon(appIcon);
+        } else {
+            // Если иконки нет, показываем текст
+            logoIcon.setText("📋");
+            logoIcon.setFont(new Font("Segoe UI", Font.PLAIN, 48));
+        }
+        logoPanel.add(logoIcon);
+
         logoLabel = new JLabel(LanguageManager.get("app.title"));
         logoLabel.setFont(new Font("Segoe UI", Font.BOLD, 34));
-        logoLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
         logoLabel.setForeground(new Color(52, 152, 219));
+        logoPanel.add(logoLabel);
+
+        header.add(logoPanel);
+        header.add(Box.createVerticalStrut(5));
 
         subtitleLabel = new JLabel(LanguageManager.get("app.subtitle"));
         subtitleLabel.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         subtitleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
         subtitleLabel.setForeground(Color.GRAY);
-
-        header.add(logoLabel);
-        header.add(Box.createVerticalStrut(5));
         header.add(subtitleLabel);
         header.add(Box.createVerticalStrut(15));
 
@@ -117,6 +133,7 @@ public class LoginFrame extends JFrame {
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.anchor = GridBagConstraints.WEST;
 
+        // Username
         gbc.gridx = 0;
         gbc.gridy = 0;
         gbc.gridwidth = 1;
@@ -136,6 +153,7 @@ public class LoginFrame extends JFrame {
         usernameField.setMinimumSize(new Dimension(180, 35));
         form.add(usernameField, gbc);
 
+        // Password
         gbc.gridx = 0;
         gbc.gridy = 1;
         gbc.gridwidth = 1;
@@ -155,6 +173,7 @@ public class LoginFrame extends JFrame {
         passwordField.setMinimumSize(new Dimension(180, 35));
         form.add(passwordField, gbc);
 
+        // Controls row - Language and Theme
         gbc.gridx = 0;
         gbc.gridy = 2;
         gbc.gridwidth = 1;
@@ -186,6 +205,7 @@ public class LoginFrame extends JFrame {
         themeToggleButton.addActionListener(e -> toggleTheme());
         form.add(themeToggleButton, gbc);
 
+        // Show password
         gbc.gridx = 0;
         gbc.gridy = 3;
         gbc.gridwidth = 3;
@@ -205,6 +225,7 @@ public class LoginFrame extends JFrame {
         });
         form.add(showPasswordCheckBox, gbc);
 
+        // Test accounts info
         gbc.gridx = 0;
         gbc.gridy = 4;
         gbc.gridwidth = 3;
@@ -215,6 +236,7 @@ public class LoginFrame extends JFrame {
         JPanel infoPanel = createInfoPanel();
         form.add(infoPanel, gbc);
 
+        // Status
         gbc.gridx = 0;
         gbc.gridy = 5;
         gbc.gridwidth = 3;
@@ -228,6 +250,7 @@ public class LoginFrame extends JFrame {
         statusLabel.setPreferredSize(new Dimension(400, 28));
         form.add(statusLabel, gbc);
 
+        // Buttons
         gbc.gridx = 0;
         gbc.gridy = 6;
         gbc.gridwidth = 3;
@@ -294,29 +317,49 @@ public class LoginFrame extends JFrame {
         panel.setLayout(new FlowLayout(FlowLayout.CENTER, 20, 5));
         panel.setOpaque(false);
 
+        // Кнопка "Очистить"
         clearButton = new JButton(LanguageManager.get("login.clear"));
         clearButton.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         clearButton.setPreferredSize(new Dimension(130, 40));
         clearButton.setMinimumSize(new Dimension(110, 35));
         clearButton.setFocusPainted(false);
         clearButton.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        // Устанавливаем иконку
+        ImageIcon clearIcon = IconLoader.getButtonIcon("clear");
+        if (clearIcon != null) {
+            clearButton.setIcon(clearIcon);
+        }
+        panel.add(clearButton);
 
+        // Кнопка "Войти"
         loginButton = new JButton(LanguageManager.get("login.login"));
         loginButton.setFont(new Font("Segoe UI", Font.BOLD, 15));
         loginButton.setPreferredSize(new Dimension(130, 40));
         loginButton.setMinimumSize(new Dimension(110, 35));
         loginButton.setFocusPainted(false);
         loginButton.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        loginButton.setBackground(new Color(52, 152, 219));
+        loginButton.setForeground(Color.WHITE);
+        loginButton.setBorderPainted(false);
+        // Устанавливаем иконку
+        ImageIcon loginIcon = IconLoader.getButtonIcon("login");
+        if (loginIcon != null) {
+            loginButton.setIcon(loginIcon);
+        }
+        panel.add(loginButton);
 
+        // Кнопка "Выход"
         exitButton = new JButton(LanguageManager.get("login.exit"));
         exitButton.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         exitButton.setPreferredSize(new Dimension(130, 40));
         exitButton.setMinimumSize(new Dimension(110, 35));
         exitButton.setFocusPainted(false);
         exitButton.setCursor(new Cursor(Cursor.HAND_CURSOR));
-
-        panel.add(clearButton);
-        panel.add(loginButton);
+        // Устанавливаем иконку
+        ImageIcon exitIcon = IconLoader.getButtonIcon("exit");
+        if (exitIcon != null) {
+            exitButton.setIcon(exitIcon);
+        }
         panel.add(exitButton);
 
         return panel;
@@ -343,7 +386,6 @@ public class LoginFrame extends JFrame {
     }
 
     public void updateLanguage() {
-
         setTitle(LanguageManager.get("app.title") + " - " + LanguageManager.get("login.title"));
 
         if (logoLabel != null) logoLabel.setText(LanguageManager.get("app.title"));
@@ -381,12 +423,19 @@ public class LoginFrame extends JFrame {
         }
         if (loginButton != null) {
             loginButton.setText(LanguageManager.get("login.login"));
+            // Переустанавливаем иконку
+            ImageIcon icon = IconLoader.getButtonIcon("login");
+            if (icon != null) loginButton.setIcon(icon);
         }
         if (clearButton != null) {
             clearButton.setText(LanguageManager.get("login.clear"));
+            ImageIcon icon = IconLoader.getButtonIcon("clear");
+            if (icon != null) clearButton.setIcon(icon);
         }
         if (exitButton != null) {
             exitButton.setText(LanguageManager.get("login.exit"));
+            ImageIcon icon = IconLoader.getButtonIcon("exit");
+            if (icon != null) exitButton.setIcon(icon);
         }
         if (showPasswordCheckBox != null) {
             showPasswordCheckBox.setText(LanguageManager.get("login.show.password"));

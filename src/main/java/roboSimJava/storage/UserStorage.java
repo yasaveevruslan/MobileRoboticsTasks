@@ -35,15 +35,10 @@ public class UserStorage {
     private static List<User> users = new ArrayList<>();
 
     static {
-        // Создаем директории
         createDirectories();
-        // Загружаем пользователей
         loadUsers();
     }
 
-    /**
-     * Создает необходимые директории
-     */
     private static void createDirectories() {
         try {
             Path dataDir = Paths.get(STORAGE_DIR);
@@ -62,9 +57,6 @@ public class UserStorage {
         }
     }
 
-    /**
-     * Загружает пользователей из JSON файла
-     */
     private static void loadUsers() {
         File file = new File(USERS_FILE);
         if (file.exists()) {
@@ -72,21 +64,23 @@ public class UserStorage {
                 List<User> loadedUsers = objectMapper.readValue(file, new TypeReference<List<User>>() {});
                 users = loadedUsers;
                 logger.info("Loaded {} users from storage", users.size());
+
+                // Выводим информацию о загруженных пользователях для отладки
+                for (User user : users) {
+                    logger.info("Loaded - User: {}, Department: {}, DepartmentKey: {}",
+                            user.getUsername(), user.getDepartment(), user.getDepartmentKey());
+                }
             } catch (IOException e) {
                 logger.error("Error loading users from file", e);
-                // Если файл поврежден, создаем тестовых пользователей
                 createDefaultUsers();
+                saveUsers();
             }
         } else {
-            // Если файла нет, создаем тестовых пользователей
             createDefaultUsers();
             saveUsers();
         }
     }
 
-    /**
-     * Создает тестовых пользователей
-     */
     private static void createDefaultUsers() {
         users.clear();
 
@@ -100,6 +94,8 @@ public class UserStorage {
                 Role.SUPER_ADMIN,
                 "Управление"
         );
+        // Явно устанавливаем ключ для отдела
+        superAdmin.setDepartmentKey("department.management");
         users.add(superAdmin);
 
         // Администратор
@@ -112,6 +108,7 @@ public class UserStorage {
                 Role.ADMIN,
                 "Разработка"
         );
+        admin.setDepartmentKey("department.development");
         users.add(admin);
 
         // Пользователь
@@ -124,50 +121,48 @@ public class UserStorage {
                 Role.USER,
                 "Тестирование"
         );
+        user.setDepartmentKey("department.testing");
         users.add(user);
 
         logger.info("Created default users");
+
+        // Выводим информацию о созданных пользователях для отладки
+        for (User u : users) {
+            logger.info("Created - User: {}, Department: {}, DepartmentKey: {}",
+                    u.getUsername(), u.getDepartment(), u.getDepartmentKey());
+        }
     }
 
-    /**
-     * Сохраняет пользователей в JSON файл
-     */
     public static void saveUsers() {
         try {
             File file = new File(USERS_FILE);
             objectMapper.writeValue(file, users);
             logger.info("Saved {} users to storage", users.size());
+
+            // Выводим сохраненные данные для отладки
+            for (User user : users) {
+                logger.info("Saved - User: {}, Department: {}, DepartmentKey: {}",
+                        user.getUsername(), user.getDepartment(), user.getDepartmentKey());
+            }
         } catch (IOException e) {
             logger.error("Error saving users to file", e);
         }
     }
 
-    /**
-     * Возвращает всех пользователей
-     */
     public static List<User> getAllUsers() {
         return new ArrayList<>(users);
     }
 
-    /**
-     * Возвращает пользователя по ID
-     */
     public static Optional<User> getUserById(int id) {
         return users.stream().filter(u -> u.getId() == id).findFirst();
     }
 
-    /**
-     * Возвращает пользователя по логину
-     */
     public static Optional<User> getUserByUsername(String username) {
         return users.stream()
                 .filter(u -> u.getUsername().equalsIgnoreCase(username))
                 .findFirst();
     }
 
-    /**
-     * Сохраняет пользователя (создает нового или обновляет существующего)
-     */
     public static void saveUser(User user) {
         Optional<User> existing = getUserById(user.getId());
         if (existing.isPresent()) {
@@ -179,10 +174,6 @@ public class UserStorage {
         saveUsers();
     }
 
-    /**
-     * Сохраняет фото пользователя
-     * @return путь к сохраненному фото
-     */
     public static String saveUserPhoto(int userId, byte[] imageData, String fileExtension) {
         try {
             String fileName = "user_" + userId + "." + fileExtension;
@@ -196,9 +187,6 @@ public class UserStorage {
         }
     }
 
-    /**
-     * Загружает фото пользователя
-     */
     public static byte[] loadUserPhoto(String photoPath) {
         try {
             if (photoPath != null && !photoPath.isEmpty()) {
@@ -213,9 +201,6 @@ public class UserStorage {
         return null;
     }
 
-    /**
-     * Удаляет фото пользователя
-     */
     public static boolean deleteUserPhoto(String photoPath) {
         try {
             if (photoPath != null && !photoPath.isEmpty()) {
@@ -230,9 +215,6 @@ public class UserStorage {
         return false;
     }
 
-    /**
-     * Обновляет пользователя (сохраняет изменения)
-     */
     public static void updateUser(User updatedUser) {
         Optional<User> existing = getUserById(updatedUser.getId());
         if (existing.isPresent()) {
@@ -241,17 +223,19 @@ public class UserStorage {
             user.setEmail(updatedUser.getEmail());
             user.setPhone(updatedUser.getPhone());
             user.setDepartment(updatedUser.getDepartment());
+            user.setDepartmentKey(updatedUser.getDepartmentKey());
             user.setPhotoPath(updatedUser.getPhotoPath());
             if (updatedUser.getPasswordHash() != null && !updatedUser.getPasswordHash().isEmpty()) {
                 user.setPasswordHash(updatedUser.getPasswordHash());
             }
+
+            logger.info("Updated user: {}, Department: {}, DepartmentKey: {}",
+                    user.getUsername(), user.getDepartment(), user.getDepartmentKey());
+
             saveUsers();
         }
     }
 
-    /**
-     * Проверяет существование пользователя
-     */
     public static boolean userExists(String username) {
         return users.stream().anyMatch(u -> u.getUsername().equalsIgnoreCase(username));
     }

@@ -434,9 +434,6 @@ public class ProfileDialog extends JDialog {
     /**
      * Сохранение профиля
      */
-    /**
-     * Сохранение профиля
-     */
     private void saveProfile() {
         String fullName = fullNameField.getText().trim();
         String phone = phoneField.getText().trim();
@@ -482,6 +479,13 @@ public class ProfileDialog extends JDialog {
         currentUser.setEmail(email);
         currentUser.setDepartment(department);
 
+        if (department != null && !department.isEmpty()) {
+            String key = "department." + department.toLowerCase().replace(" ", "_");
+            currentUser.setDepartmentKey(key);
+        } else {
+            currentUser.setDepartmentKey("");
+        }
+
         if (!password.isEmpty()) {
             currentUser.setPasswordHash(PasswordHasher.hashPassword(password));
         }
@@ -490,7 +494,6 @@ public class ProfileDialog extends JDialog {
         if (newPhotoData != null) {
             String photoPath = UserStorage.saveUserPhoto(currentUser.getId(), newPhotoData, newPhotoExtension);
             if (photoPath != null) {
-                // Удаляем старое фото
                 if (currentUser.getPhotoPath() != null && !currentUser.getPhotoPath().isEmpty()) {
                     UserStorage.deleteUserPhoto(currentUser.getPhotoPath());
                 }
@@ -503,9 +506,9 @@ public class ProfileDialog extends JDialog {
 
         profileUpdated = true;
 
-        // Обновляем родительское окно
+        // Обновляем родительское окно через публичный метод
         if (parentFrame != null) {
-            parentFrame.updateUserInfo();
+            parentFrame.refreshUserInfo();
         }
 
         JOptionPane.showMessageDialog(
