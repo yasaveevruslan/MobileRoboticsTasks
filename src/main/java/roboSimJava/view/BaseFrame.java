@@ -13,8 +13,6 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
-import java.util.LinkedHashMap;
-import java.util.Map;
 
 /**
  * Базовый класс для всех окон с боковой панелью
@@ -28,14 +26,13 @@ public abstract class BaseFrame extends JFrame {
     protected JPanel mainPanel;
     protected JPanel headerPanel;
     protected CardLayout cardLayout;
+    protected String currentPanelName = "dashboard";
 
     // Компоненты шапки
     protected JLabel userRoleLabel;
     protected JLabel userNameLabel;
     protected JLabel userAvatarLabel;
     protected ImageIcon userAvatarIcon;
-
-    // Только кнопка выхода в шапке
     protected JButton logoutButton;
 
     public BaseFrame(User user, LoginFrame loginFrame) {
@@ -64,7 +61,8 @@ public abstract class BaseFrame extends JFrame {
         setMinimumSize(new Dimension(900, 600));
 
         mainPanel = new JPanel(new BorderLayout());
-        mainPanel.setBackground(new Color(50, 50, 60));
+        mainPanel.setOpaque(true);
+        mainPanel.setBackground(ThemeManager.getContentBackground());
 
         // Создаем боковую панель
         sidebarPanel = createSidebarPanel();
@@ -72,8 +70,10 @@ public abstract class BaseFrame extends JFrame {
 
         // Создаем центральную панель
         JPanel centerPanel = new JPanel(new BorderLayout());
+        centerPanel.setOpaque(true);
+        centerPanel.setBackground(ThemeManager.getContentBackground());
 
-        // Верхняя панель (шапка) - только с информацией о пользователе и кнопкой выхода
+        // Верхняя панель (шапка)
         headerPanel = createHeaderPanel();
         centerPanel.add(headerPanel, BorderLayout.NORTH);
 
@@ -81,11 +81,15 @@ public abstract class BaseFrame extends JFrame {
         contentPanel = new JPanel();
         cardLayout = new CardLayout();
         contentPanel.setLayout(cardLayout);
-        contentPanel.setBackground(new Color(50, 50, 60));
+        contentPanel.setOpaque(true);
+        contentPanel.setBackground(ThemeManager.getContentBackground());
         centerPanel.add(contentPanel, BorderLayout.CENTER);
 
         mainPanel.add(centerPanel, BorderLayout.CENTER);
         add(mainPanel);
+
+        // Применяем цвета темы
+        updateThemeColors();
     }
 
     /**
@@ -99,7 +103,9 @@ public abstract class BaseFrame extends JFrame {
     private JPanel createHeaderPanel() {
         headerPanel = new JPanel(new BorderLayout());
         headerPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
-        headerPanel.setBackground(new Color(52, 152, 219));
+        headerPanel.setOpaque(true);
+        headerPanel.setBackground(ThemeManager.getHeaderBackground());
+        headerPanel.setName("header");
 
         // Левая часть - информация о пользователе
         JPanel userInfoPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
@@ -113,7 +119,7 @@ public abstract class BaseFrame extends JFrame {
         userAvatarLabel.setHorizontalAlignment(SwingConstants.CENTER);
         userAvatarLabel.setVerticalAlignment(SwingConstants.CENTER);
         userAvatarLabel.setOpaque(true);
-        userAvatarLabel.setBackground(new Color(52, 152, 219));
+        userAvatarLabel.setBackground(new Color(108, 92, 231));
         userAvatarLabel.setForeground(Color.WHITE);
         userAvatarLabel.setFont(new Font("Segoe UI", Font.BOLD, 16));
         userAvatarLabel.setBorder(BorderFactory.createLineBorder(Color.WHITE, 2));
@@ -128,7 +134,7 @@ public abstract class BaseFrame extends JFrame {
 
         userRoleLabel = new JLabel();
         userRoleLabel.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        userRoleLabel.setForeground(new Color(230, 240, 255));
+        userRoleLabel.setForeground(new Color(230, 220, 245));
         updateUserRoleLabel();
         userInfoPanel.add(userRoleLabel);
 
@@ -147,7 +153,10 @@ public abstract class BaseFrame extends JFrame {
         logoutButton.setPreferredSize(new Dimension(110, 32));
         logoutButton.setFocusPainted(false);
         logoutButton.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        // Устанавливаем иконку
+        logoutButton.setBackground(new Color(231, 76, 60));
+        logoutButton.setForeground(Color.WHITE);
+        logoutButton.setBorderPainted(false);
+
         ImageIcon logoutIcon = IconLoader.getButtonIcon("logout");
         if (logoutIcon != null) {
             logoutButton.setIcon(logoutIcon);
@@ -200,7 +209,7 @@ public abstract class BaseFrame extends JFrame {
         }
 
         userAvatarLabel.setIcon(null);
-        userAvatarLabel.setBackground(new Color(52, 152, 219));
+        userAvatarLabel.setBackground(new Color(108, 92, 231));
         userAvatarLabel.setOpaque(true);
         userAvatarLabel.setText(getUserInitials());
         userAvatarLabel.setForeground(Color.WHITE);
@@ -221,23 +230,27 @@ public abstract class BaseFrame extends JFrame {
         return "U";
     }
 
-    /**
-     * Добавляет панель в CardLayout
-     */
     protected void addContentPanel(String name, JPanel panel) {
+        panel.setOpaque(true);
+        panel.setBackground(ThemeManager.getContentBackground());
         contentPanel.add(panel, name);
     }
 
-    /**
-     * Показывает панель по имени
-     */
     protected void showContentPanel(String name) {
         cardLayout.show(contentPanel, name);
     }
 
     /**
-     * Обновляет язык на всех компонентах
+     * Быстрое переключение панели
      */
+    protected void switchToPanel(String panelName, int buttonIndex) {
+        currentPanelName = panelName;
+        sidebarPanel.selectButton(buttonIndex);
+        showContentPanel(panelName);
+        contentPanel.revalidate();
+        contentPanel.repaint();
+    }
+
     public void updateLanguage() {
         setTitle(LanguageManager.get("user.title"));
         updateUserRoleLabel();
@@ -257,9 +270,6 @@ public abstract class BaseFrame extends JFrame {
         }
     }
 
-    /**
-     * Обновляет информацию о пользователе
-     */
     public void refreshUserInfo() {
         if (userNameLabel != null) {
             userNameLabel.setText(currentUser.getFullName());
@@ -272,12 +282,51 @@ public abstract class BaseFrame extends JFrame {
         }
     }
 
+    /**
+     * Обновляет цвета темы
+     */
+    public void updateThemeColors() {
+        // Обновляем фон главной панели
+        if (mainPanel != null) {
+            mainPanel.setBackground(ThemeManager.getContentBackground());
+        }
+
+        // Обновляем шапку
+        if (headerPanel != null) {
+            headerPanel.setBackground(ThemeManager.getHeaderBackground());
+            headerPanel.revalidate();
+            headerPanel.repaint();
+        }
+
+        // Обновляем контент
+        if (contentPanel != null) {
+            contentPanel.setBackground(ThemeManager.getContentBackground());
+            for (Component comp : contentPanel.getComponents()) {
+                if (comp instanceof JPanel) {
+                    comp.setBackground(ThemeManager.getContentBackground());
+                }
+            }
+            contentPanel.revalidate();
+            contentPanel.repaint();
+        }
+
+        // Обновляем боковую панель
+        if (sidebarPanel != null) {
+            sidebarPanel.updateThemeColors();
+        }
+
+        // Обновляем само окно
+        this.revalidate();
+        this.repaint();
+    }
+
     private void updateAllWindows() {
         SwingUtilities.invokeLater(() -> {
             for (Window window : Window.getWindows()) {
                 if (window.isVisible()) {
                     if (window instanceof BaseFrame) {
                         ((BaseFrame) window).updateLanguage();
+                        ((BaseFrame) window).updateThemeColors();
                     }
                     SwingUtilities.updateComponentTreeUI(window);
                     window.revalidate();

@@ -9,7 +9,7 @@
   "department" : "Управление",
   "photoPath" : "",
   "active" : true,
-  "departmentKey" : "department.management"
+  "departmentKey" : "department.управление"
 }, {
   "id" : 2,
   "username" : "admin",

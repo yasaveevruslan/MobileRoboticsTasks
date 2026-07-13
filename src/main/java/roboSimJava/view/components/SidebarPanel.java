@@ -1,15 +1,13 @@
 package roboSimJava.view.components;
 
 import roboSimJava.util.IconLoader;
+import roboSimJava.util.ThemeManager;
 
 import javax.swing.*;
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Боковая панель навигации - по умолчанию свернута
- */
 public class SidebarPanel extends JPanel {
 
     private List<ButtonData> buttonDataList = new ArrayList<>();
@@ -17,7 +15,7 @@ public class SidebarPanel extends JPanel {
     private JPanel headerPanel;
     private JLabel titleLabel;
     private JButton toggleButton;
-    private boolean isExpanded = false; // ПО УМОЛЧАНИЮ СВЕРНУТА
+    private boolean isExpanded = false;
     private Runnable onToggle;
     private int selectedIndex = -1;
     private List<SidebarButton> buttons = new ArrayList<>();
@@ -26,7 +24,6 @@ public class SidebarPanel extends JPanel {
         String iconName;
         String text;
         Runnable action;
-
         ButtonData(String iconName, String text, Runnable action) {
             this.iconName = iconName;
             this.text = text;
@@ -37,33 +34,31 @@ public class SidebarPanel extends JPanel {
     public SidebarPanel() {
         initUI();
         setDoubleBuffered(true);
-        // Устанавливаем начальное состояние - свернуто
         setPreferredSize(new Dimension(50, 0));
         setMaximumSize(new Dimension(50, Integer.MAX_VALUE));
     }
 
     private void initUI() {
         setLayout(new BorderLayout());
-        setBackground(new Color(40, 40, 50));
+        setOpaque(true);
+        setBackground(ThemeManager.getSidebarBackground());
 
-        // Верхняя панель с заголовком и кнопкой сворачивания
         headerPanel = new JPanel(new BorderLayout());
-        headerPanel.setBackground(new Color(52, 152, 219));
+        headerPanel.setOpaque(true);
+        headerPanel.setBackground(ThemeManager.getHeaderBackground());
         headerPanel.setPreferredSize(new Dimension(50, 50));
         headerPanel.setMinimumSize(new Dimension(50, 50));
 
-        // Заголовок - скрыт при свернутом состоянии
         titleLabel = new JLabel("");
         titleLabel.setFont(new Font("Segoe UI", Font.BOLD, 16));
         titleLabel.setForeground(Color.WHITE);
         titleLabel.setBorder(BorderFactory.createEmptyBorder(0, 5, 0, 0));
         headerPanel.add(titleLabel, BorderLayout.CENTER);
 
-        // Кнопка сворачивания
         toggleButton = new JButton();
         toggleButton.setIcon(IconLoader.getButtonIcon("arrow"));
         toggleButton.setForeground(Color.WHITE);
-        toggleButton.setBackground(new Color(41, 128, 185));
+        toggleButton.setBackground(new Color(88, 72, 211));
         toggleButton.setBorderPainted(false);
         toggleButton.setFocusPainted(false);
         toggleButton.setPreferredSize(new Dimension(40, 40));
@@ -72,16 +67,17 @@ public class SidebarPanel extends JPanel {
 
         add(headerPanel, BorderLayout.NORTH);
 
-        // Панель с кнопками
         buttonPanel = new JPanel();
         buttonPanel.setLayout(new BoxLayout(buttonPanel, BoxLayout.Y_AXIS));
-        buttonPanel.setBackground(new Color(40, 40, 50));
+        buttonPanel.setOpaque(true);
+        buttonPanel.setBackground(ThemeManager.getSidebarBackground());
         buttonPanel.setBorder(BorderFactory.createEmptyBorder(10, 0, 10, 0));
 
         JScrollPane scrollPane = new JScrollPane(buttonPanel);
         scrollPane.setBorder(null);
         scrollPane.getVerticalScrollBar().setUnitIncrement(10);
-        scrollPane.setBackground(new Color(40, 40, 50));
+        scrollPane.setOpaque(true);
+        scrollPane.setBackground(ThemeManager.getSidebarBackground());
         scrollPane.getVerticalScrollBar().setPreferredSize(new Dimension(5, 0));
         scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
 
@@ -136,25 +132,19 @@ public class SidebarPanel extends JPanel {
 
     private void toggleSidebar() {
         isExpanded = !isExpanded;
-
         if (isExpanded) {
             setPreferredSize(new Dimension(200, 0));
             setMaximumSize(new Dimension(200, Integer.MAX_VALUE));
             titleLabel.setText(" TeamTracker");
-            toggleButton.setIcon(IconLoader.getButtonIcon("arrow"));
         } else {
             setPreferredSize(new Dimension(50, 0));
             setMaximumSize(new Dimension(50, Integer.MAX_VALUE));
             titleLabel.setText("");
-            toggleButton.setIcon(IconLoader.getButtonIcon("arrow"));
         }
-
         rebuildButtons();
-
         if (onToggle != null) {
             SwingUtilities.invokeLater(onToggle);
         }
-
         revalidate();
         repaint();
     }
@@ -162,25 +152,19 @@ public class SidebarPanel extends JPanel {
     private void rebuildButtons() {
         buttonPanel.removeAll();
         buttons.clear();
-
         int buttonIndex = 0;
         for (ButtonData data : buttonDataList) {
             if (data == null) {
                 JSeparator separator = new JSeparator();
-                separator.setForeground(new Color(60, 60, 70));
-                separator.setBackground(new Color(60, 60, 70));
+                separator.setForeground(new Color(60, 40, 80));
+                separator.setBackground(new Color(60, 40, 80));
                 separator.setPreferredSize(new Dimension(isExpanded ? 200 : 50, 2));
                 separator.setMaximumSize(new Dimension(isExpanded ? 200 : 50, 2));
                 buttonPanel.add(separator);
                 buttonPanel.add(Box.createVerticalStrut(5));
             } else {
-                SidebarButton button = new SidebarButton(
-                        data.iconName,
-                        data.text,
-                        data.action
-                );
+                SidebarButton button = new SidebarButton(data.iconName, data.text, data.action);
                 button.setExpanded(isExpanded);
-
                 if (isExpanded) {
                     button.setPreferredSize(new Dimension(200, 40));
                     button.setMaximumSize(new Dimension(200, 40));
@@ -190,17 +174,14 @@ public class SidebarPanel extends JPanel {
                     button.setMaximumSize(new Dimension(50, 40));
                     button.setMinimumSize(new Dimension(50, 40));
                 }
-
                 if (buttonIndex == selectedIndex) {
                     button.setSelected(true);
                 }
-
                 buttonPanel.add(button);
                 buttons.add(button);
                 buttonIndex++;
             }
         }
-
         buttonPanel.revalidate();
         buttonPanel.repaint();
     }
@@ -211,5 +192,32 @@ public class SidebarPanel extends JPanel {
 
     public boolean isExpanded() {
         return isExpanded;
+    }
+
+    /**
+     * Обновляет цвета при смене темы
+     */
+    public void updateThemeColors() {
+        Color bg = ThemeManager.getSidebarBackground();
+        setBackground(bg);
+        buttonPanel.setBackground(bg);
+        headerPanel.setBackground(ThemeManager.getHeaderBackground());
+
+        // Обновляем фон скролла
+        for (Component comp : getComponents()) {
+            if (comp instanceof JScrollPane) {
+                JScrollPane scrollPane = (JScrollPane) comp;
+                scrollPane.setBackground(bg);
+                scrollPane.getViewport().setBackground(bg);
+            }
+        }
+
+        // Обновляем все кнопки
+        for (SidebarButton button : buttons) {
+            button.updateThemeColors();
+        }
+
+        revalidate();
+        repaint();
     }
 }

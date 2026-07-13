@@ -20,8 +20,6 @@ public class AdminFrame extends BaseFrame {
     private JPanel statisticsPanel;
     private JPanel settingsPanel;
 
-    private String currentPanelName = "dashboard";
-
     public AdminFrame(User user, LoginFrame loginFrame) {
         super(user, loginFrame);
         initMainUI();
@@ -58,14 +56,6 @@ public class AdminFrame extends BaseFrame {
         return panel;
     }
 
-    private void switchToPanel(String panelName, int buttonIndex) {
-        currentPanelName = panelName;
-        sidebarPanel.selectButton(buttonIndex);
-        showContentPanel(panelName);
-        contentPanel.revalidate();
-        contentPanel.repaint();
-    }
-
     private void setupContent() {
         dashboardPanel = createDashboardPanel();
         tasksPanel = createTasksPanel();
@@ -83,11 +73,11 @@ public class AdminFrame extends BaseFrame {
     private JPanel createDashboardPanel() {
         JPanel panel = new JPanel(new BorderLayout());
         panel.setBorder(BorderFactory.createEmptyBorder(30, 30, 30, 30));
-        panel.setBackground(new Color(50, 50, 60));
+        panel.setBackground(ThemeManager.getContentBackground());
 
         JLabel title = new JLabel(LanguageManager.get("feature.dashboard"));
         title.setFont(new Font("Segoe UI", Font.BOLD, 24));
-        title.setForeground(Color.WHITE);
+        title.setForeground(ThemeManager.getCurrentTheme() == ThemeManager.Theme.DARK ? Color.WHITE : Color.BLACK);
         panel.add(title, BorderLayout.NORTH);
 
         JPanel statsPanel = new JPanel(new GridLayout(2, 3, 20, 20));
@@ -113,7 +103,8 @@ public class AdminFrame extends BaseFrame {
                 BorderFactory.createLineBorder(color, 2),
                 BorderFactory.createEmptyBorder(20, 20, 20, 20)
         ));
-        card.setBackground(new Color(60, 60, 70));
+        card.setBackground(ThemeManager.getCurrentTheme() == ThemeManager.Theme.DARK ?
+                new Color(60, 60, 70) : new Color(240, 240, 245));
 
         JLabel iconLabel = new JLabel();
         ImageIcon icon = IconLoader.getCardIcon(iconName);
@@ -146,11 +137,11 @@ public class AdminFrame extends BaseFrame {
     private JPanel createTasksPanel() {
         JPanel panel = new JPanel(new BorderLayout());
         panel.setBorder(BorderFactory.createEmptyBorder(30, 30, 30, 30));
-        panel.setBackground(new Color(50, 50, 60));
+        panel.setBackground(ThemeManager.getContentBackground());
 
         JLabel title = new JLabel(LanguageManager.get("feature.tasks"));
         title.setFont(new Font("Segoe UI", Font.BOLD, 24));
-        title.setForeground(Color.WHITE);
+        title.setForeground(ThemeManager.getCurrentTheme() == ThemeManager.Theme.DARK ? Color.WHITE : Color.BLACK);
         panel.add(title, BorderLayout.NORTH);
 
         JTextArea info = new JTextArea(
@@ -163,8 +154,8 @@ public class AdminFrame extends BaseFrame {
                         "• Проверка выполнения"
         );
         info.setFont(new Font("Segoe UI", Font.PLAIN, 16));
-        info.setForeground(Color.WHITE);
-        info.setBackground(new Color(50, 50, 60));
+        info.setForeground(ThemeManager.getCurrentTheme() == ThemeManager.Theme.DARK ? Color.WHITE : Color.BLACK);
+        info.setBackground(ThemeManager.getContentBackground());
         info.setEditable(false);
         info.setBorder(BorderFactory.createEmptyBorder(30, 0, 0, 0));
         panel.add(info, BorderLayout.CENTER);
@@ -175,11 +166,11 @@ public class AdminFrame extends BaseFrame {
     private JPanel createTeamPanel() {
         JPanel panel = new JPanel(new BorderLayout());
         panel.setBorder(BorderFactory.createEmptyBorder(30, 30, 30, 30));
-        panel.setBackground(new Color(50, 50, 60));
+        panel.setBackground(ThemeManager.getContentBackground());
 
         JLabel title = new JLabel(LanguageManager.get("feature.team"));
         title.setFont(new Font("Segoe UI", Font.BOLD, 24));
-        title.setForeground(Color.WHITE);
+        title.setForeground(ThemeManager.getCurrentTheme() == ThemeManager.Theme.DARK ? Color.WHITE : Color.BLACK);
         panel.add(title, BorderLayout.NORTH);
 
         JTextArea info = new JTextArea(
@@ -191,8 +182,8 @@ public class AdminFrame extends BaseFrame {
                         "• Распределение задач"
         );
         info.setFont(new Font("Segoe UI", Font.PLAIN, 16));
-        info.setForeground(Color.WHITE);
-        info.setBackground(new Color(50, 50, 60));
+        info.setForeground(ThemeManager.getCurrentTheme() == ThemeManager.Theme.DARK ? Color.WHITE : Color.BLACK);
+        info.setBackground(ThemeManager.getContentBackground());
         info.setEditable(false);
         info.setBorder(BorderFactory.createEmptyBorder(30, 0, 0, 0));
         panel.add(info, BorderLayout.CENTER);
@@ -203,11 +194,11 @@ public class AdminFrame extends BaseFrame {
     private JPanel createStatisticsPanel() {
         JPanel panel = new JPanel(new BorderLayout());
         panel.setBorder(BorderFactory.createEmptyBorder(30, 30, 30, 30));
-        panel.setBackground(new Color(50, 50, 60));
+        panel.setBackground(ThemeManager.getContentBackground());
 
         JLabel title = new JLabel(LanguageManager.get("feature.statistics"));
         title.setFont(new Font("Segoe UI", Font.BOLD, 24));
-        title.setForeground(Color.WHITE);
+        title.setForeground(ThemeManager.getCurrentTheme() == ThemeManager.Theme.DARK ? Color.WHITE : Color.BLACK);
         panel.add(title, BorderLayout.NORTH);
 
         JTextArea info = new JTextArea(
@@ -219,8 +210,8 @@ public class AdminFrame extends BaseFrame {
                         "• Экспорт отчетов"
         );
         info.setFont(new Font("Segoe UI", Font.PLAIN, 16));
-        info.setForeground(Color.WHITE);
-        info.setBackground(new Color(50, 50, 60));
+        info.setForeground(ThemeManager.getCurrentTheme() == ThemeManager.Theme.DARK ? Color.WHITE : Color.BLACK);
+        info.setBackground(ThemeManager.getContentBackground());
         info.setEditable(false);
         info.setBorder(BorderFactory.createEmptyBorder(30, 0, 0, 0));
         panel.add(info, BorderLayout.CENTER);
@@ -231,11 +222,11 @@ public class AdminFrame extends BaseFrame {
     private JPanel createSettingsPanel() {
         JPanel panel = new JPanel(new BorderLayout());
         panel.setBorder(BorderFactory.createEmptyBorder(30, 30, 30, 30));
-        panel.setBackground(new Color(50, 50, 60));
+        panel.setBackground(ThemeManager.getContentBackground());
 
         JLabel title = new JLabel(LanguageManager.get("feature.settings"));
         title.setFont(new Font("Segoe UI", Font.BOLD, 24));
-        title.setForeground(Color.WHITE);
+        title.setForeground(ThemeManager.getCurrentTheme() == ThemeManager.Theme.DARK ? Color.WHITE : Color.BLACK);
         panel.add(title, BorderLayout.NORTH);
 
         JPanel settingsContent = createSettingsContent();
@@ -254,13 +245,15 @@ public class AdminFrame extends BaseFrame {
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.anchor = GridBagConstraints.WEST;
 
+        Color labelColor = ThemeManager.getCurrentTheme() == ThemeManager.Theme.DARK ? Color.WHITE : Color.BLACK;
+
         // Профиль
         gbc.gridx = 0;
         gbc.gridy = 0;
         gbc.gridwidth = 1;
         JLabel profileLabel = new JLabel(LanguageManager.get("profile.title"));
         profileLabel.setFont(new Font("Segoe UI", Font.BOLD, 16));
-        profileLabel.setForeground(Color.WHITE);
+        profileLabel.setForeground(labelColor);
         settingsContent.add(profileLabel, gbc);
 
         gbc.gridx = 1;
@@ -285,7 +278,7 @@ public class AdminFrame extends BaseFrame {
         gbc.gridy = 1;
         JLabel languageLabel = new JLabel(LanguageManager.get("theme.language"));
         languageLabel.setFont(new Font("Segoe UI", Font.BOLD, 16));
-        languageLabel.setForeground(Color.WHITE);
+        languageLabel.setForeground(labelColor);
         settingsContent.add(languageLabel, gbc);
 
         gbc.gridx = 1;
@@ -333,7 +326,7 @@ public class AdminFrame extends BaseFrame {
         gbc.gridy = 2;
         JLabel themeLabel = new JLabel(LanguageManager.get("theme.toggle"));
         themeLabel.setFont(new Font("Segoe UI", Font.BOLD, 16));
-        themeLabel.setForeground(Color.WHITE);
+        themeLabel.setForeground(labelColor);
         settingsContent.add(themeLabel, gbc);
 
         gbc.gridx = 1;
@@ -386,13 +379,8 @@ public class AdminFrame extends BaseFrame {
     }
 
     private void updateThemeOnly() {
-        for (Window window : Window.getWindows()) {
-            if (window.isVisible()) {
-                SwingUtilities.updateComponentTreeUI(window);
-                window.revalidate();
-                window.repaint();
-            }
-        }
+        ThemeManager.updateAllWindows();
+        updateCurrentPanelTheme();
     }
 
     private void updateCurrentPanelLanguage() {
@@ -403,6 +391,38 @@ public class AdminFrame extends BaseFrame {
             case "statistics": updateStatisticsPanel(); break;
             case "settings": updateSettingsPanel(); break;
         }
+    }
+
+    private void updateCurrentPanelTheme() {
+        switch (currentPanelName) {
+            case "dashboard":
+                dashboardPanel = createDashboardPanel();
+                contentPanel.remove(dashboardPanel);
+                contentPanel.add(dashboardPanel, "dashboard");
+                break;
+            case "tasks":
+                tasksPanel = createTasksPanel();
+                contentPanel.remove(tasksPanel);
+                contentPanel.add(tasksPanel, "tasks");
+                break;
+            case "team":
+                teamPanel = createTeamPanel();
+                contentPanel.remove(teamPanel);
+                contentPanel.add(teamPanel, "team");
+                break;
+            case "statistics":
+                statisticsPanel = createStatisticsPanel();
+                contentPanel.remove(statisticsPanel);
+                contentPanel.add(statisticsPanel, "statistics");
+                break;
+            case "settings":
+                settingsPanel = createSettingsPanel();
+                contentPanel.remove(settingsPanel);
+                contentPanel.add(settingsPanel, "settings");
+                break;
+        }
+        contentPanel.revalidate();
+        contentPanel.repaint();
     }
 
     private void updateDashboardPanel() {
@@ -466,7 +486,7 @@ public class AdminFrame extends BaseFrame {
             settingsPanel.removeAll();
             JLabel title = new JLabel(LanguageManager.get("feature.settings"));
             title.setFont(new Font("Segoe UI", Font.BOLD, 24));
-            title.setForeground(Color.WHITE);
+            title.setForeground(ThemeManager.getCurrentTheme() == ThemeManager.Theme.DARK ? Color.WHITE : Color.BLACK);
             settingsPanel.add(title, BorderLayout.NORTH);
 
             JPanel content = createSettingsContent();
